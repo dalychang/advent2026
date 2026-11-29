@@ -1,0 +1,28 @@
+build --java_language_version=21
+build --java_runtime_version=21
+build --tool_java_language_version=21
+build --tool_java_runtime_version=21
+
+# Apply the fix to both target and host builds
+build --copt=-D_LIBCPP_DISABLE_AVAILABILITY
+build --host_copt=-D_LIBCPP_DISABLE_AVAILABILITY
+
+# Specifically force Abseil to use its own variant to bypass the OS check
+build --copt=-DABSL_OPTION_USE_STD_VARIANT=0
+build --host_copt=-DABSL_OPTION_USE_STD_VARIANT=0
+
+# Integration tests with TestContainers need access to container runtime
+test:integration --sandbox_add_mount_pair=/var/run/docker.sock
+
+# Suppress most warnings from external C/C++ dependencies.
+build --features=external_include_paths
+build --per_file_copt="external/.*\.(cc|cpp)$@-Wno-deprecated-declarations"
+build --per_file_copt="external/.*\.(cc|cpp)$@-Wno-unused-function"
+build --per_file_copt="external/.*\.(cc|cpp)$@-Wno-class-memaccess"
+build --per_file_copt="external/.*\.c$@-Wno-deprecated-declarations"
+build --per_file_copt="external/.*\.c$@-Wno-unused-function"
+build --host_per_file_copt="external/.*\.(cc|cpp)$@-Wno-deprecated-declarations"
+build --host_per_file_copt="external/.*\.(cc|cpp)$@-Wno-unused-function"
+build --host_per_file_copt="external/.*\.(cc|cpp)$@-Wno-class-memaccess"
+build --host_per_file_copt="external/.*\.c$@-Wno-deprecated-declarations"
+build --host_per_file_copt="external/.*\.c$@-Wno-unused-function"
