@@ -23,14 +23,31 @@ public class Puzzle {
   }
     
   public static void main(String[] args) throws Exception {
-    final List<String> lines = Helper.loadFile("_main/p1/example.txt");
+    final List<String> lines = Helper.loadFile("_main/p1/input.txt");
     Clock clock = Clock.systemUTC();
     long startTime = clock.millis();
     
-    long answer = 0;
+    Map<Integer, Integer> counts = new HashMap<>();
+
     for (String line : lines) {
-      System.out.println(line);
-      answer += calculate(line);
+      Integer key = Integer.parseInt(line);
+      counts.putIfAbsent(key, 0);
+      counts.put(key, counts.get(key) + 1);
+    }
+
+    long answer = 1;
+    for (int i = 0; i < 3; i++) {
+      int maxSeen = 0;
+      int maxKey = 0;
+      for (Integer key : counts.keySet()) {
+        if (counts.get(key) > maxSeen) {
+          maxSeen = counts.get(key);
+          maxKey = key;
+        }
+      }
+      answer *= maxKey;
+
+      counts.remove(maxKey);
     }
     
     System.out.println("answer is " + answer);     
