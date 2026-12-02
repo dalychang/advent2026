@@ -23,14 +23,37 @@ public class Puzzle {
   }
     
   public static void main(String[] args) throws Exception {
-    final List<String> lines = Helper.loadFile("_main/p2/example.txt");
+    final List<String> lines = Helper.loadFile("_main/p2/input.txt");
     Clock clock = Clock.systemUTC();
     long startTime = clock.millis();
-    
+
+    Map<Character, Integer> indexMap = new HashMap<>();
+    indexMap.put('r', 0);
+    indexMap.put('o', 1);
+    indexMap.put('y', 2);
+    indexMap.put('g', 3);
+    indexMap.put('b', 4);
+    indexMap.put('v', 5);
+
+    int[][] distances = new int[6][6];
+    for (int i = 0; i < 6; i++) {
+      for (int j = 0; j < 6; j++) {
+        if (i < j) {
+          distances[i][j] = j - i;
+        } else {
+          distances[i][j] = j - i + 6;
+        }
+      }
+    }
+
     long answer = 0;
-    for (String line : lines) {
-      System.out.println(line);
-      answer += calculate(line);
+    String line = lines.get(0);
+    int position = 0;
+    for (int i = 0; i < line.length(); i++) {
+      char c = line.charAt(i);
+      int delta = distances[position][indexMap.get(c)];
+      answer += delta;
+      position = (position + delta) % 6;
     }
     
     System.out.println("answer is " + answer);     
