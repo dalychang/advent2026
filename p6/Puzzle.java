@@ -33,20 +33,20 @@ public class Puzzle {
     int currentDistance = 0;
     Set<Integer> nextBatch = new HashSet<>();
     nextBatch.add(in);
+    seen.add(in);
+
     while (!nextBatch.isEmpty()) {
-      toVisit.addAll(nextBatch);
-      nextBatch.clear();
-      while (!toVisit.isEmpty()) {
-        int key = toVisit.remove();
-        seen.add(key);
+      Set<Integer> newBatch = new HashSet<>();
+      for (Integer key : nextBatch) {
+        minDistances.put(new Pair(in, key), currentDistance);
         for (int nextKey : linksMap.get(key)) {
           if (seen.contains(nextKey)) continue;
-          Pair p = new Pair(in, nextKey);
-          minDistances.put(p, currentDistance);
-          nextBatch.add(nextKey);
+          newBatch.add(nextKey);
+          seen.add(nextKey);
         }
       }
       currentDistance++;
+      nextBatch = newBatch;
     }
   }
     
@@ -74,7 +74,7 @@ public class Puzzle {
     Map<Pair, Integer> minDistances = new HashMap<>();
     int i = 1;
     for (int key : linksMap.keySet()) {
-      System.out.println("Working on " + i++ + " of " + linksMap.size());
+      System.out.println("Working on " + i++ + " of " + linksMap.keySet().size());
       calculate(key, linksMap, minDistances);
     }
     

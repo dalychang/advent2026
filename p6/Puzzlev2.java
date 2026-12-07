@@ -1,5 +1,7 @@
 package dev.advent;
 
+import com.google.common.collect.BiMap;
+import com.google.common.collect.HashBiMap;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import java.time.Clock;
@@ -41,23 +43,23 @@ public class Puzzlev2 {
     minDistances.put(new Pair(in, in), 0);
     Set<Integer> seen = new HashSet<>();
     Queue<Integer> toVisit = new LinkedList<>();
-    int currentDistance = 1;
+    int currentDistance = 0;
     Set<Integer> nextBatch = new HashSet<>();
     nextBatch.add(in);
+    seen.add(in);
+
     while (!nextBatch.isEmpty()) {
-      toVisit.addAll(nextBatch);
-      nextBatch.clear();
-      while (!toVisit.isEmpty()) {
-        int key = toVisit.remove();
-        seen.add(key);
+      Set<Integer> newBatch = new HashSet<>();
+      for (Integer key : nextBatch) {
+        minDistances.put(new Pair(in, key), currentDistance);
         for (int nextKey : linksMap.get(key)) {
           if (seen.contains(nextKey)) continue;
-          Pair p = new Pair(in, nextKey);
-          minDistances.put(p, currentDistance);
-          nextBatch.add(nextKey);
+          newBatch.add(nextKey);
+          seen.add(nextKey);
         }
       }
       currentDistance++;
+      nextBatch = newBatch;
     }
   }
 
@@ -132,7 +134,7 @@ public class Puzzlev2 {
 
     System.out.println("Spacing: " + spacing);
     
-    Map<Integer, Coord> coords = new HashMap<>();
+    BiMap<Integer, Coord> coords = HashBiMap.create();
 
     coords.put(1, ONE);
     coords.put(2, TWO);
@@ -156,7 +158,7 @@ public class Puzzlev2 {
       for (int x = minX - 1; x <= maxX + 1; x++) {
         for (int y = minY - 1; y <= maxY + 1; y++) {
           Coord c = new Coord(x, y);
-          if (coords.values().contains(c)) continue;
+          if (coords.inverse().containsKey(c)) continue;
 
           iterate(c, minDistances, coords, linksMap, spacing);
         }
