@@ -30,24 +30,46 @@ public class Puzzlev2 {
     return m.group(1);
   }
 
-  public static char findCharacter(String seed, long index, Map<Long, StringFragment> fragmentMap, List<StringFragment> fragmentList, List<Long> fragmentStarts) {
+  public static StringFragment findFragment(long index, List<StringFragment> fragmentList) {
+    int min = 0;
+    int max = fragmentList.size() - 1;
+    int i = 100;
+    while (max - min > 1) {
+      i--;
+      if (i < 0) throw new RuntimeException();
+      int half = min + (max - min) / 2;
+      StringFragment sf = fragmentList.get(half);
+      if (sf.fragmentStart <= index && sf.fragmentEnd > index) {
+        return sf;
+      }
+
+      if (sf.fragmentStart > index) {
+        max = half;
+      } else {
+        min = half;
+      }
+    }
+    StringFragment sf = fragmentList.get(min);
+    if (sf.fragmentStart <= index && sf.fragmentEnd > index) {
+      return sf;
+    }
+    sf = fragmentList.get(max);
+    if (sf.fragmentStart <= index && sf.fragmentEnd > index) {
+      return sf;
+    }
+    return null;
+  }
+
+  public static char findCharacter(String seed, long index, List<StringFragment> fragmentList) {
     if (index < seed.length()) {
       return seed.charAt((int)index);
     }
     // First find the fragment that contains this character.
-    // TODO: binary search.
-    StringFragment fragment = null;
-    for (int i = fragmentList.size() - 1; i >= 0; i--) {
-      if (fragmentList.get(i).fragmentStart <= index) {
-        fragment = fragmentList.get(i);
-        break;
-      }
-    }
-
+    StringFragment fragment = findFragment(index, fragmentList);
+    
     // Find next index.
     long nextIndex = fragment.fragmentEnd - index + fragment.offsetStart - 1;
-    //System.out.println("Next index: " + nextIndex);
-    return findCharacter(seed, nextIndex, fragmentMap, fragmentList, fragmentStarts);
+    return findCharacter(seed, nextIndex, fragmentList);
   }
     
   public static void main(String[] args) throws Exception {
@@ -65,32 +87,31 @@ public class Puzzlev2 {
 
     passwordStart += 100000000000000L;
 
-    Map<Long, StringFragment> fragmentMap = new HashMap<>();
     List<StringFragment> fragmentList = new ArrayList<>();
-    List<Long> fragmentStarts = new ArrayList<>();
     
     int count = 0;
     long length = seed.length();
     while (length < (passwordStart + passwordLength)) {
       count++;
-      fragmentStarts.add(length);
       StringFragment fragment = new StringFragment(length, length + count, count - 1, count);
-      fragmentMap.put(length, fragment);
       fragmentList.add(fragment);
       length += count;
     }
     System.out.println("\nLength is " + length);
-    //System.out.println("\n\n" + fragmentList);
+
+    long intermediateTime = clock.millis();
+    System.out.println("time taken to generate: " + (intermediateTime - startTime) + "ms");
 
     StringBuilder sb = new StringBuilder();
     for (long index = passwordStart - 1; index < passwordStart + passwordLength - 1; index++) {
-      char c = findCharacter(seed, index, fragmentMap, fragmentList, fragmentStarts);
+      char c = findCharacter(seed, index, fragmentList);
       sb.append(c);
-      //System.out.println("\t\t" + c);
     }
-    System.out.println("\n" + sb.toString());
-    //System.out.println("answer is " + s.substring(passwordStart - 1, passwordStart + passwordLength - 1));
+
+    System.out.println("\n************************");
+    System.out.println("   " + sb.toString());
+    System.out.println("************************\n");
     
-    System.out.println("time taken " + (clock.millis() - startTime) + "ms");
+    System.out.println("time taken to search: " + (clock.millis() - intermediateTime) + "ms");
   }
 }
