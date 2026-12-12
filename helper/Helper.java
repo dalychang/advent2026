@@ -73,9 +73,9 @@ public class Helper {
   }
   
   public static void printIntMap(int[][] bitmap) {
-    for (int i = 0; i < bitmap[0].length; i++) {
-      for (int j = 0; j < bitmap.length; j++) {
-        System.out.print("\t" + bitmap[i][j]);
+    for (int y = 0; y < bitmap[0].length; y++) {
+      for (int x = 0; x < bitmap.length; x++) {
+        System.out.print("\t" + bitmap[x][y]);
       }
       System.out.println("");
     }
